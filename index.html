@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122b27">
+  <title>Tasks | Vistula Task Manager</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-layout">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">✓</span> Vistula Task Manager</a>
+      <nav aria-label="Main navigation">
+        <a href="./" aria-current="page">Tasks</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="page-heading">
+      <h1>Task board</h1>
+      <p>Organize your work by category and track what’s done.</p>
+    </div>
+
+    <p id="app-status" class="notice" role="status">Connecting to Supabase…</p>
+    <p id="app-error" class="notice error" role="alert" hidden></p>
+    <button id="retry" type="button" class="secondary" hidden>Retry loading</button>
+
+    <div class="board">
+      <div class="sidebar">
+        <section class="panel" aria-labelledby="task-form-heading">
+          <h2 id="task-form-heading">New task</h2>
+          <form id="task-form">
+            <fieldset id="task-fields" disabled>
+              <label for="title">Title</label>
+              <input id="title" name="title" required maxlength="150" placeholder="e.g. Finish database lab">
+              <label for="description">Description <span class="optional">(optional)</span></label>
+              <textarea id="description" name="description" rows="3" maxlength="2000"></textarea>
+              <label for="task-category">Category</label>
+              <select id="task-category" name="category" required>
+                <option value="">Select a category</option>
+              </select>
+              <div class="form-actions">
+                <button id="save-task" type="submit">Add task</button>
+                <button id="cancel-edit" class="secondary" type="button" hidden>Cancel</button>
+              </div>
+            </fieldset>
+          </form>
+        </section>
+
+        <section class="panel" aria-labelledby="category-heading">
+          <h2 id="category-heading">Categories</h2>
+          <ul id="categories" class="category-list"></ul>
+          <form id="category-form">
+            <fieldset id="category-fields" disabled>
+              <label for="new-category">New category</label>
+              <div class="form-actions category-entry">
+                <input id="new-category" name="name" required maxlength="100" placeholder="Category name">
+                <button class="secondary" type="submit">Add</button>
+              </div>
+            </fieldset>
+          </form>
+        </section>
+      </div>
+
+      <section class="panel tasks-panel" aria-labelledby="tasks-heading">
+        <div class="section-heading">
+          <h2 id="tasks-heading">Tasks</h2>
+          <span id="task-count" class="badge" hidden></span>
+        </div>
+        <fieldset id="filters" class="filters" disabled>
+          <legend class="sr-only">Filter tasks</legend>
+          <div>
+            <label for="category-filter">Category</label>
+            <select id="category-filter"><option value="">All categories</option></select>
+          </div>
+          <div>
+            <label for="status-filter">Status</label>
+            <select id="status-filter">
+              <option value="">All statuses</option>
+              <option value="false">Incomplete</option>
+              <option value="true">Completed</option>
+            </select>
+          </div>
+        </fieldset>
+        <p id="task-message" class="empty" role="status">Loading tasks…</p>
+        <ul id="tasks" class="tasks" aria-label="Task list"></ul>
+      </section>
+    </div>
+  </main>
+
+  <template id="task-template">
+    <li class="task">
+      <button class="toggle" type="button" aria-pressed="false"></button>
+      <div class="task-content">
+        <h3></h3>
+        <p class="task-description"></p>
+        <span class="badge"></span>
+      </div>
+      <div class="task-actions">
+        <button class="secondary edit" type="button">Edit</button>
+        <button class="danger delete" type="button">Delete</button>
+      </div>
+    </li>
+  </template>
+</body>
+</html>
