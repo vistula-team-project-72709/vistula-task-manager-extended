@@ -2,9 +2,9 @@
 
 Student ID **72709**
 
-Target GitHub Pages URL [vistula-team-project-72709.github.io/vistula-task-manager-extended/](https://vistula-team-project-72709.github.io/vistula-task-manager-extended/)
+Live application [vistula-team-project-72709.github.io/vistula-task-manager-extended/](https://vistula-team-project-72709.github.io/vistula-task-manager-extended/)
 
-Use your actual GitHub Pages owner if it differs from `vistula-team-project-72709`. The app uses relative paths and works at a GitHub Pages project subdirectory.
+[Application information](https://vistula-team-project-72709.github.io/vistula-task-manager-extended/info.json) · [Task statistics](https://vistula-team-project-72709.github.io/vistula-task-manager-extended/statistics.html)
 
 ## Supabase setup
 
@@ -44,13 +44,13 @@ The category filters and example bodies use seeded category IDs from a fresh dat
 
 ## GitHub Pages and collaboration
 
-Push the app to a new public repository named `vistula-task-manager-extended`. In **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/(root)`, and save. Check the home page, [info.json](info.json), and [statistics.html](statistics.html) at the published URL.
+GitHub Pages publishes the root of `main` from the public `vistula-task-manager-extended` repository.
 
-The draft statistics page uses the shared API client to load tasks and categories on page load and when **Refresh Statistics** is pressed. It also shows categories with zero tasks. For the graded collaboration, the partner must submit their implementation in an actual pull request and enter their student ID in the page. Review and merge it, then have the partner review and merge your contribution in their repository.
+Student 71608 implemented the statistics page for this repository. It uses the shared REST client to load tasks and categories when the page loads and when **Refresh Statistics** is pressed. The table includes categories with zero tasks. Student 72709 contributed the equivalent page to the partner repository.
 
 | Merged pull request | Link |
 | --- | --- |
-| Partner's statistics contribution to this repository | Pending |
-| Student 72709's statistics contribution to partner's repository | Pending |
+| Student 71608’s contribution to this repository | [Pull request #1](https://github.com/vistula-team-project-72709/vistula-task-manager-extended/pull/1) |
+| Student 72709’s contribution to the partner repository | [Pull request #1](https://github.com/vistula-team-project-71608/vistula-task-manager-extended/pull/1) |
 
-After both pull requests are merged and the database is verified on GitHub Pages, submit the working home-page URL in Platon using **Online text submission**.
+In Platon, choose **Online text submission** and paste only the deployed home-page URL.
