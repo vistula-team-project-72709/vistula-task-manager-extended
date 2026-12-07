@@ -48,36 +48,18 @@
     </section>
 </main>
 
-<script>
-// Statistics are calculated in the browser from data
-// downloaded from the Supabase REST API (nothing is hardcoded).
-let restUrl;
-let apiKey;
+<script type="module">
+import { getCategories, getTasks } from "./api.js";
 
-async function api(path) {
-    const response = await fetch(restUrl + path, { headers: { "apikey": apiKey } });
-    if (!response.ok) {
-        throw new Error("Supabase error " + response.status + ": " + await response.text());
-    }
-    return response.json();
-}
+const refresh = document.getElementById("refresh-button");
 
 async function loadStatistics() {
     const message = document.getElementById("message");
     message.textContent = "";
+    refresh.disabled = true;
 
     try {
-        if (!restUrl) {
-            const config = await (await fetch("config.json")).json();
-            restUrl = config.supabaseUrl.replace(/\/$/, "") + "/rest/v1";
-            apiKey = config.supabasePublishableKey;
-        }
-
-        // GET /tasks?select=id,completed,category_id   and   GET /categories?select=*
-        const [tasks, categories] = await Promise.all([
-            api("/tasks?select=id,completed,category_id"),
-            api("/categories?select=*&order=id")
-        ]);
+        const [tasks, categories] = await Promise.all([getTasks(), getCategories()]);
 
         const total = tasks.length;
         const completed = tasks.filter(t => t.completed).length;
@@ -89,10 +71,15 @@ async function loadStatistics() {
         document.getElementById("incomplete").textContent = incomplete;
         document.getElementById("percent").textContent = percent + "%";
 
+        const counts = new Map();
+        for (const { category_id } of tasks) {
+            counts.set(category_id, (counts.get(category_id) ?? 0) + 1);
+        }
+
         const tbody = document.getElementById("category-table");
         tbody.replaceChildren();
         categories.forEach(category => {
-            const count = tasks.filter(t => t.category_id === category.id).length;
+            const count = counts.get(category.id) ?? 0;
             const row = document.createElement("tr");
             const nameCell = document.createElement("td");
             const countCell = document.createElement("td");
@@ -106,10 +93,12 @@ async function loadStatistics() {
             "Last updated: " + new Date().toLocaleString();
     } catch (error) {
         message.textContent = error.message;
+    } finally {
+        refresh.disabled = false;
     }
 }
 
-document.getElementById("refresh-button").addEventListener("click", loadStatistics);
+refresh.addEventListener("click", loadStatistics);
 loadStatistics();
 </script>
 </body>
