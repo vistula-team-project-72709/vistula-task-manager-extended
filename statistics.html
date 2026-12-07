@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Statistics</title>
+    <style>
+        body { margin: 0; font-family: system-ui, "Segoe UI", Arial, sans-serif; background: #f3f4f6; color: #1f2937; }
+        main { max-width: 640px; margin: 0 auto; padding: 24px 16px; }
+        .card { background: #fff; border-radius: 10px; padding: 16px; margin-top: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .stat { background: #f9fafb; border-radius: 8px; padding: 12px; }
+        .stat .value { font-size: 1.8rem; font-weight: 700; }
+        .stat .label { color: #6b7280; font-size: .9rem; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid #e5e7eb; }
+        button { font: inherit; padding: 8px 14px; border: none; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; }
+        a { color: #2563eb; }
+        #message { color: #dc2626; }
+        .muted { color: #6b7280; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Task Statistics</h1>
+    <p class="muted">Implemented by student ID: <strong id="contributor-id">71608</strong></p>
+    <p><a href="index.html">&larr; Back to Task Manager</a></p>
+
+    <button id="refresh-button">Refresh Statistics</button>
+    <p id="message"></p>
+    <p class="muted" id="updated-at"></p>
+
+    <section class="card">
+        <div class="grid">
+            <div class="stat"><div class="value" id="total">-</div><div class="label">Total tasks</div></div>
+            <div class="stat"><div class="value" id="completed">-</div><div class="label">Completed tasks</div></div>
+            <div class="stat"><div class="value" id="incomplete">-</div><div class="label">Incomplete tasks</div></div>
+            <div class="stat"><div class="value" id="percent">-</div><div class="label">Completed (%)</div></div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Tasks per category</h2>
+        <table>
+            <thead><tr><th>Category</th><th>Tasks</th></tr></thead>
+            <tbody id="category-table"></tbody>
+        </table>
+    </section>
+</main>
+
+<script>
+// Statistics are calculated in the browser from data
+// downloaded from the Supabase REST API (nothing is hardcoded).
+let restUrl;
+let apiKey;
+
+async function api(path) {
+    const response = await fetch(restUrl + path, { headers: { "apikey": apiKey } });
+    if (!response.ok) {
+        throw new Error("Supabase error " + response.status + ": " + await response.text());
+    }
+    return response.json();
+}
+
+async function loadStatistics() {
+    const message = document.getElementById("message");
+    message.textContent = "";
+
+    try {
+        if (!restUrl) {
+            const config = await (await fetch("config.json")).json();
+            restUrl = config.supabaseUrl.replace(/\/$/, "") + "/rest/v1";
+            apiKey = config.supabasePublishableKey;
+        }
+
+        // GET /tasks?select=id,completed,category_id   and   GET /categories?select=*
+        const [tasks, categories] = await Promise.all([
+            api("/tasks?select=id,completed,category_id"),
+            api("/categories?select=*&order=id")
+        ]);
+
+        const total = tasks.length;
+        const completed = tasks.filter(t => t.completed).length;
+        const incomplete = total - completed;
+        const percent = total === 0 ? 0 : Math.round((completed / total) * 1000) / 10;
+
+        document.getElementById("total").textContent = total;
+        document.getElementById("completed").textContent = completed;
+        document.getElementById("incomplete").textContent = incomplete;
+        document.getElementById("percent").textContent = percent + "%";
+
+        const tbody = document.getElementById("category-table");
+        tbody.replaceChildren();
+        categories.forEach(category => {
+            const count = tasks.filter(t => t.category_id === category.id).length;
+            const row = document.createElement("tr");
+            const nameCell = document.createElement("td");
+            const countCell = document.createElement("td");
+            nameCell.textContent = category.name;
+            countCell.textContent = count;
+            row.append(nameCell, countCell);
+            tbody.appendChild(row);
+        });
+
+        document.getElementById("updated-at").textContent =
+            "Last updated: " + new Date().toLocaleString();
+    } catch (error) {
+        message.textContent = error.message;
+    }
+}
+
+document.getElementById("refresh-button").addEventListener("click", loadStatistics);
+loadStatistics();
+</script>
+</body>
+</html>
